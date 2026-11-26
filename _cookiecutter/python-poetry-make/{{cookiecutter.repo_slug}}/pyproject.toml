@@ -7,40 +7,48 @@ packages = [{include = "{{ cookiecutter.__package_root }}"}]
 version = "0.1.0"
 
 authors = ["{{ cookiecutter.author_name }} <{{ cookiecutter.author_email }}>"]
-license = "{{ cookiecutter.license }}"
+{#- SPDX ISC also matches the OpenBSD text ("and" for "and/or") #}
+license = "{{ cookiecutter.license | replace('ISC-OpenBSD', 'ISC') }}"
 readme = "README.md"
 {%- if cookiecutter.repository_url %}
 repository = "{{ cookiecutter.repository_url }}"
 {%- endif %}
 
 [tool.poetry.scripts]
-{{ cookiecutter.cli_name }} = "{{ cookiecutter.package_path }}.cli:main"
+{{ cookiecutter.__cli_command }} = "{{ cookiecutter.package_path }}.cli:main"
 
 [tool.poetry.dependencies]
 python = ">=3.12,<4"
+{%- if cookiecutter.use_aws == 'y' %}
 boto3 = "^1.33"
 botocore = "^1.33"
+{%- endif %}
 click = ">=7.1.2,<9"
-structlog = "^25.4.0"
+{%- if cookiecutter.use_sh == 'y' %}
+sh = "^2.4.0"
+{%- endif %}
+structlog = "^26.1.0"
 
 [tool.poetry.group.dev.dependencies]
 bandit = "^1.8.6"
 bumpversion = "^0.6.0"
 coverage = "^7.10.7"
-distlib = "^0.4.0"
 flake8 = "^7.3.0"
 icecream = "^2.1.8"
-isort = "^7.0.0"
-mdurl = "^0.1.2"
-mypy = "<1.16"
-mypy-extensions = "^1.1.0"
+isort = "^9.0.2"
+{%- if cookiecutter.use_aws == 'y' %}
+moto = "^5.2.0"
+{%- endif %}
+mypy = "^1.15"
+pip-audit = "^2.10.1"
 pre-commit = "^4.3.0"
 pylint = "^4.0.0"
 pytest = "^8.4.2"
 pytest-env = "^1.2.0"
+ruff = ">=0.17.4,<1"
 snoop = "^0.6.0"
 tox = "^4.31.0"
-twine = "^6.2.0"
+twine = "^7.0.0"
 {%- if cookiecutter.poetry_source_url %}
 
 [[tool.poetry.source]]
@@ -53,18 +61,54 @@ name = "PyPI"
 priority = "primary"
 {%- endif %}
 
-[tool.isort]
-profile = "black"
-multi_line_output = 3
-src_paths = ["{{ cookiecutter.__package_root }}", "tests"]
-line_length = 80
-
 [tool.bandit]
 [tool.bandit.assert_used]
-skips = ["*/*_test.py", "*/test_*.py"]
+skips = ["*/*_test.py", "*/test_*.py", "tests/*"]
+
+[tool.coverage.report]
+fail_under = 80
 
 [tool.coverage.run]
+branch = true
 omit = ["tests/*", ".*"]
+
+# Sections: stdlib, third-party, company (the top-level namespace), this
+# project; one name per line in sorted from-imports, in plain character order
+[tool.isort]
+case_sensitive = true
+combine_as_imports = true
+force_grid_wrap = 1
+force_sort_within_sections = true
+known_company = ["{{ cookiecutter.__package_root }}"]
+known_first_party = ["{{ cookiecutter.package_path }}"]
+line_length = 80
+lines_after_imports = 1
+order_by_type = false
+profile = "black"
+sections = ["FUTURE", "STDLIB", "THIRDPARTY", "COMPANY", "FIRSTPARTY", "LOCALFOLDER"]
+
+[tool.mypy]
+python_version = "3.12"
+namespace_packages = true
+explicit_package_bases = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+{%- if cookiecutter.use_aws == 'y' %}
+
+[[tool.mypy.overrides]]
+module = ["boto3", "boto3.*", "botocore", "botocore.*"]
+ignore_missing_imports = true
+{%- endif %}
+
+# Docstring rules only, in place of the deprecated pydocstyle; isort, flake8,
+# and pylint cover the rest.  D213 and D209 keep a multi-line docstring's
+# opening and closing quotes on lines of their own
+[tool.ruff.lint]
+ignore = ["D200", "D202", "D203", "D205", "D212", "D400", "D415"]
+select = ["D"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D103"]
 
 [build-system]
 requires = ["poetry-core"]

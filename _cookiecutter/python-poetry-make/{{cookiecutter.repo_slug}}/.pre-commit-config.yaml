@@ -1,0 +1,11 @@
+# Run make check before each commit, so the hook and CI run the same checks.
+# Install the hook with: poetry run pre-commit install
+repos:
+  - repo: local
+    hooks:
+      - id: check
+        name: make check
+        entry: make check
+        language: system
+        pass_filenames: false
+        types: [python]
