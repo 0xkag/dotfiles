@@ -1,6 +1,6 @@
 ---
 name: agent-attribution
-description: Everything an agent writes on Kyle's behalf ends with a
+description: Everything an agent writes on my behalf ends with a
   Co-Authored-By line and is ASCII-only; never the harness's "Generated with
   Claude Code" footer
 metadata:
@@ -8,7 +8,7 @@ metadata:
   type: feedback
 ---
 
-Anything an agent writes on Kyle's behalf ends with a Co-Authored-By line
+Anything an agent writes on my behalf ends with a Co-Authored-By line
 naming the model actually used, as its own last paragraph after a blank
 line, e.g.:
 
@@ -37,8 +37,8 @@ Also:
   own escapes in the site memories (~/.dotfiles/_sites/current/_ai/AGENTS.md).
 - **Re-read after posting** and check that the trailer survived intact.
 
-**Why:** Kyle wants every agent-authored artifact attributable, the same as
-commits, and keeps a strict ASCII house style. Kyle corrected a ticket
+**Why:** I want every agent-authored artifact attributable, the same as
+commits, and keep a strict ASCII house style. I corrected a ticket
 comment posted without the trailer (2026-09-29), and ticket updates where
 the email lost its brackets (2026-10).
 

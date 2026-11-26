@@ -58,10 +58,10 @@ glab api "projects/PROJECT_ID/merge_requests/IID" | python3 -c "import sys,json;
 ## 3. Reply IN-THREAD (not a new top-level comment)
 
 **Check `resolved` first.** A reply in a resolved discussion is collapsed
-with it in the MR view, so Kyle cannot see it: a bot re-review request
+with it in the MR view, so I cannot see it: a bot re-review request
 posted in a long-resolved summary thread went missing this way
 (2026-10-30). If the target discussion's notes have `resolved: true`, say
-so, then either unresolve it with Kyle's OK (`glab api -X PUT
+so, then either unresolve it with my OK (`glab api -X PUT
 "projects/PROJECT_ID/merge_requests/IID/discussions/DISCUSSION_ID" -f
 resolved=false`) or post where it is visible. Report a direct link to the
 note you posted and to any bot reply.
@@ -85,7 +85,7 @@ were `.output`/`.error`).
 
 ### Wording a reply to review findings
 
-Draft the reply to a file, show Kyle the full text, and post only on an
+Draft the reply to a file, show me the full text, and post only on an
 explicit go-ahead ([[act-only-when-asked]]). In the draft:
 
 - One bullet per finding, in the review's order, named by its title.
@@ -99,7 +99,7 @@ explicit go-ahead ([[act-only-when-asked]]). In the draft:
 - Write the bot's severity markers as words ("Red", "Yellow"), not its
   emoji: replies are ASCII-only ([[agent-attribution]]).
 
-**Why:** on 2026-11-13 Kyle rejected "agreed, dismissing" as unclear about
+**Why:** on 2026-11-13 I rejected "agreed, dismissing" as unclear about
 who was agreed with and why, and asked for the human reviewer to be
 @-mentioned; that reply also copied the bot's emoji markers.
 
@@ -146,7 +146,7 @@ reply after the response, so the bot reads the response first. For a full
 re-review, put the request in the review's summary thread: a mention inside
 one finding's thread may be answered for that finding only. Name the
 commits that address the findings. Then wait for the verdict in the
-background and report it to Kyle.
+background and report it to me.
 
 See also [site-specific instructions](~/.dotfiles/_sites/current/_ai/memories/code-review-bot.md).
 
@@ -157,10 +157,10 @@ See also [site-specific instructions](~/.dotfiles/_sites/current/_ai/memories/co
 - Review fixes: propose folding each into the commit it belongs to, or a
   follow-up commit, and confirm before force-pushing a branch under review;
   see [[git-history-rewrites]].
-- On someone else's MR, ask Kyle whether to push or attach a `.patch` to a
+- On someone else's MR, ask me whether to push or attach a `.patch` to a
   comment, and never rewrite the author's commits: see
   [[gitlab-mr-patch-comments]].
-- glab is authed via `GITLAB_TOKEN` as Kyle George's user; where the token
+- glab is authed via `GITLAB_TOKEN` as my user; where the token
   comes from is site-specific (see the site memories,
   ~/.dotfiles/_sites/current/_ai/AGENTS.md).
 - For setting merge-order dependencies between MRs, see
