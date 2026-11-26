@@ -1,7 +1,7 @@
 ---
 name: review-write-ups
 description: Review write-ups mark each finding's sources with bracketed
-  tags ([run], [src], ...) and what needs Kyle's answer with [Kyle?]; a
+  tags ([run], [src], ...) and what needs my answer with [Kyle?]; a
   restatement reads fresh, with no references to earlier numbering
 metadata:
   node_type: memory
@@ -22,17 +22,17 @@ In review and audit write-ups:
   Pick tags that fit the review, keep them lower case, and put every tag
   that applies on the finding. Mark an inference as one in words (see
   [[evidence-over-inference]]).
-- Tag any finding or question that needs Kyle's answer `[Kyle?]`, in the
+- Tag any finding or question that needs my answer `[Kyle?]`, in the
   same bracket style and in the same legend. Never a bare `[Kyle]`.
-- When Kyle asks for the findings restated, write them fresh, as if for a
+- When I ask for the findings restated, write them fresh, as if for a
   first-time reader: number the findings afresh, and drop old finding
   numbers, test IDs and back-references such as "as above" or "was #3".
 
-**Why:** Kyle asked for `[Kyle?]` and fresh restatements while reviewing a
+**Why:** I asked for `[Kyle?]` and fresh restatements while reviewing a
 security write-up (2026-11-20): "Instead of `[Kyle]` denoting when I need
 to answer something, say `[Kyle?]`. And there's no need to state the old
 finding numbers. I want you to restate fresh like someone is reading it for
-the first time." The same day he asked to keep the source tags too: "I
+the first time." The same day I asked to keep the source tags too: "I
 liked your `[<thing>]` style, where you used `[Kyle?]` for things I need to
 respond to, but you also used `[<thing>]` to mark up your sources."
 

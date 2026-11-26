@@ -159,8 +159,10 @@ These conventions are mostly for programming, but can apply generally too.
 - [Branching](~/.dotfiles/_ai/memories/git-branching.md) — never create a branch or worktree
   unless I ask; suggest one freely, then wait for a yes; name a branch with a plain kebab-case
   slug, no `feature/` / `bugfix/` / `chore/` prefix
-- [History rewrites](~/.dotfiles/_ai/memories/git-history-rewrites.md) — one complete change per
-  commit, fold fix-ups in, bump last; old sha, byte-for-byte check, `--force-with-lease`
+- [History rewrites](~/.dotfiles/_ai/memories/git-history-rewrites.md) — one reviewable change
+  per commit (grouped by session and component, not per feature; one per finished step when I
+  say "commit as you go"), fold fix-ups in, bump last; old sha, byte-for-byte check,
+  `--force-with-lease`
 
 ## GitLab mechanics
 
@@ -170,6 +172,12 @@ These conventions are mostly for programming, but can apply generally too.
   MRs, ask me whether to push or comment with a .patch; patch steps + Slack @ mention request
 - [glab MR review comments](~/.dotfiles/_ai/memories/glab-mr-review-comments.md) — find an MR,
   read/reply to inline + summary review comments (check `resolved` first), retrigger review bots
+
+## Writing memories
+
+Memory files speak in my voice, like this file: `I`, `me` and `my` mean me (Kyle).  Agents never
+use first person for themselves in them; `you` or a plain command means the agent reading the
+memory, and `an agent` or `an earlier agent` means some other session.
 
 ## Site-specific
 

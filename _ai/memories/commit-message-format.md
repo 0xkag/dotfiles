@@ -1,13 +1,13 @@
 ---
 name: commit-message-format
-description: "Kyle George's required git commit message format — subject
+description: "My required git commit message format — subject
   prefix/casing, -- body bullets, wrapping, issue refs, Co-Authored-By"
 metadata:
   node_type: memory
   type: feedback
 ---
 
-Kyle George's commit message convention. Follow it for EVERY commit in his repos.
+My commit message convention. Follow it for EVERY commit in my repos.
 
 ## Subject line
 - Target **50 chars**, hard max **56**.
@@ -23,7 +23,7 @@ Kyle George's commit message convention. Follow it for EVERY commit in his repos
   where other subjects in the repo do; the ticket goes in the body (see
   Trailers / references).
 - **MR titles follow the same rules** as a subject line, ticket-key ban
-  included; Kyle hates ticket keys in front of a title (2026-11-02).
+  included; I hate ticket keys in front of a title (2026-11-02).
 
 ## Body
 - Each statement is its own bullet starting with `-- ` (two dashes).
@@ -57,6 +57,8 @@ Kyle George's commit message convention. Follow it for EVERY commit in his repos
   string, or after a `/`). The continuation line starts at column 0.
 - Content is **scaled to scope/complexity** — a tricky change or hard-won
   finding gets a fuller explanation; a trivial change stays short.
+- **Write in my voice.** I am the commit author, so first person in a
+  message means me (`one change as I would review it`, `left to me`).
 
 ### Hyphens at a wrap, bad and good
 ```
@@ -116,7 +118,7 @@ force-push on a branch under review.
 - A related block of `-- ` lines has **NO blank lines between the bullets**.
 - When the blocks are different subject topics (subsystems), name them all
   in the subject. Join two with ` & `, e.g.
-  `shell & mise: Add mise-lock for lock refresh`; Kyle reworded
+  `shell & mise: Add mise-lock for lock refresh`; I reworded
   `shell: Add mise-lock ...` to that (2026-11-02). Separate three or more
   with commas, e.g. `mc, vifm, nvim: Show images in file managers`; never
   use a comma for two (2026-11-25). Blocks that are aspects of one topic
@@ -197,9 +199,11 @@ byte-identical to the currently-deployed artifact
 Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>
 ```
 
-**Why:** Kyle George maintains a specific, readable house style;
-conventional-commit noise and unicode/soft-wrap drift make his history
-inconsistent and harder to read in plain terminals.
+**Why:** I maintain a specific, readable house style;
+conventional-commit noise and unicode/soft-wrap drift make my history
+inconsistent and harder to read in plain terminals. On 2026-11-26 I
+amended an agent's message from "as Kyle would review" to "as I would
+review" and from "left to Kyle" to "left to me".
 
 **How to apply:** Draft the message, then check each line length (<=75 body,
 <=56 subject), casing, ASCII-only, that no continuation line starts with `-`,
@@ -207,5 +211,5 @@ blank-line placement, and that refs + Co-Authored-By are last. Earlier
 agent-written commits in these repos did NOT follow this — do not copy their
 style. See
 [[agent-attribution]] for the Co-Authored-By rule on everything else written
-on Kyle's behalf (MR descriptions and comments, tickets), and
+on my behalf (MR descriptions and comments, tickets), and
 [[git-history-rewrites]] for folding fix-ups into commits.

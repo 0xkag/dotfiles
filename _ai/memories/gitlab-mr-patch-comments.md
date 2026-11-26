@@ -1,6 +1,6 @@
 ---
 name: gitlab-mr-patch-comments
-description: "On someone else's GitLab MR, ask Kyle whether to push fixes or
+description: "On someone else's GitLab MR, ask me whether to push fixes or
   post them as a .patch in an MR comment; how to do the patch comment"
 metadata:
   node_type: memory
@@ -12,22 +12,22 @@ branch, or attached as a `.patch` to an MR comment for the author to apply.
 
 ## Push or patch? Ask
 
-Kyle usually says which one up front ("push the branch" or "do not push;
+I usually say which one up front ("push the branch" or "do not push;
 attach a .patch"). If not, ask before doing either; never push to another
 author's branch on a guess. Local commits are fine either way.
 
 - **Push:** follow [[glab-mr-review-comments]].
 - **Patch:** follow the workflow below. Also ask whether the author should
-  apply it with `--reset-author` or keep Kyle as the author, unless Kyle
+  apply it with `--reset-author` or keep me as the author, unless I
   already said.
 
 ## Leave the author's commits alone
 
 Either way, fixes go in new commits on top of the MR head. Do not amend,
-reword or squash the MR author's existing commits unless Kyle asks, even
+reword or squash the MR author's existing commits unless I ask, even
 when a message breaks [[commit-message-format]]; mention it in the comment
-instead, or leave it for the squash at merge. When Kyle does ask for a
-reword, never change the commit's author. Kyle has said "Do not rewrite
+instead, or leave it for the squash at merge. When I do ask for a
+reword, never change the commit's author. I have said "Do not rewrite
 existing commit messages" and "Fixup the message ... but do not change the
 author" on review branches.
 
@@ -63,7 +63,7 @@ author" on review branches.
    git push
    ```
    The comment always tells the author whether to apply the patch with
-   `--reset-author`, making themselves the author, or not, keeping Kyle as
+   `--reset-author`, making themselves the author, or not, keeping me as
    the author (plain `git am` does that). When the author should reset it,
    the comment gives the steps in a code block, with the rebase before the
    push:
@@ -75,18 +75,18 @@ author" on review branches.
    ```
    Don't edit the MR title or description; when they need changing, put the
    proposed text in a collapsible `<details>` block in the comment.
-6. Reply in-thread to that comment, asking the author to @ mention Kyle in
+6. Reply in-thread to that comment, asking the author to @ mention me in
    Slack, in the appropriate channel or thread, once they've applied it and
-   the MR is ready again. Don't spell out Kyle's username; they know it:
+   the MR is ready again. Don't spell out my username; they know it:
    `@<author> once you've applied it, please @ mention me in Slack.`
 7. Every comment ends with the Co-Authored-By line; see
    [[agent-attribution]].
 
-**Why:** pushing changes a branch someone else owns, so it is Kyle's call; a
+**Why:** pushing changes a branch someone else owns, so it is my call; a
 patch lets the author apply the changes themselves and keep their branch and
-review history, and the Slack mention is how Kyle learns the MR is ready for
+review history, and the Slack mention is how I learn the MR is ready for
 another look.
 
-**How to apply:** for any fix to an MR Kyle doesn't own, check whether Kyle
+**How to apply:** for any fix to an MR I don't own, check whether I
 said push or patch; if not, ask. For a patch, follow the steps above and keep
 the local `.patch` copy so it can be re-uploaded.
