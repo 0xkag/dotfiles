@@ -3,17 +3,26 @@
     "package_path": "example.my_project",
     "dist_name": "{{ cookiecutter.package_path | replace('.', '-') | replace('_', '-') }}",
     "cli_name": "{{ cookiecutter.repo_slug }}",
+    "cli_style": ["command", "group"],
     "description": "My project",
 
     "author_name": "Your Name",
     "author_email": "you@example.com",
     "author_username": "{{ cookiecutter.author_email.split('@')[0] }}",
-    "license": "Proprietary",
+    "license": ["Proprietary", "ISC", "ISC-OpenBSD", "MIT"],
+    "copyright_holder": "{{ cookiecutter.author_name }}",
     "repository_url": "",
+
+    "use_aws": ["y", "n"],
+    "use_sh": ["n", "y"],
+    "ci_provider": ["gitlab", "github", "none"],
+    "init_git": ["y", "n"],
 
     "poetry_source_name": "private",
     "poetry_source_url": "",
 
+    "__cli_command": "{{ cookiecutter.cli_name | replace('.', '-') }}",
+    "__env_prefix":"{{ cookiecutter.cli_name | upper | replace('-', '_') | replace('.', '_') }}",
     "__package_dir": "{{ cookiecutter.package_path | replace('.', '/') }}",
     "__package_root": "{{ cookiecutter.package_path.split('.')[0] }}"
 }

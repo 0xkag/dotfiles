@@ -1,0 +1,52 @@
+stages:
+  - lint
+  - test
+  - build
+
+default:
+  image: python:3.12-slim
+
+variables:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  POETRY_NO_INTERACTION: "1"
+  POETRY_VIRTUALENVS_CREATE: "true"
+  POETRY_VIRTUALENVS_IN_PROJECT: "true"
+
+.poetry-setup:
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends make
+    - pip install --no-cache-dir poetry
+    - make develop
+
+lint:
+  stage: lint
+  extends: .poetry-setup
+  script:
+    - make lint
+
+test:
+  stage: test
+  extends: .poetry-setup
+  image: python:${PYTHON_VERSION}-slim
+  parallel:
+    matrix:
+      - PYTHON_VERSION: ["3.12", "3.13", "3.14"]
+  script:
+    - make coverage
+    - poetry run coverage xml
+  coverage: '/(?i)total.*? (100(?:\.0+)?\%|[1-9]?\d(?:\.\d+)?\%)$/'
+  artifacts:
+    when: always
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml
+
+build:
+  stage: build
+  extends: .poetry-setup
+  script:
+    - make dist
+  artifacts:
+    paths:
+      - dist/

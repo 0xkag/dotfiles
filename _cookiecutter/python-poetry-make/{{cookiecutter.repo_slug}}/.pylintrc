@@ -1,7 +1,12 @@
+[FORMAT]
+max-line-length = 80
+
 [MESSAGES CONTROL]
 disable=
     R1735 ; use-dict-literal
+{%- if cookiecutter.use_sh == 'y' %}
 
+# sh creates its command attributes (sh.ls, sh.git, ...) at runtime
 [TYPECHECK]
 generated-members=sh
-
+{%- endif %}

@@ -1,0 +1,66 @@
+{% raw %}name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    env:
+      POETRY_NO_INTERACTION: "1"
+      POETRY_VIRTUALENVS_CREATE: "true"
+      POETRY_VIRTUALENVS_IN_PROJECT: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install poetry
+        run: pip install --no-cache-dir poetry
+      - name: Install dependencies
+        run: make develop
+      - name: Run lint
+        run: make lint
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.14"]
+    env:
+      POETRY_NO_INTERACTION: "1"
+      POETRY_VIRTUALENVS_CREATE: "true"
+      POETRY_VIRTUALENVS_IN_PROJECT: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install poetry
+        run: pip install --no-cache-dir poetry
+      - name: Install dependencies
+        run: make develop
+      - name: Run coverage
+        run: make coverage
+
+  build:
+    runs-on: ubuntu-latest
+    env:
+      POETRY_NO_INTERACTION: "1"
+      POETRY_VIRTUALENVS_CREATE: "true"
+      POETRY_VIRTUALENVS_IN_PROJECT: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install poetry
+        run: pip install --no-cache-dir poetry
+      - name: Install dependencies
+        run: make develop
+      - name: Build and check dist
+        run: make dist
+{% endraw %}

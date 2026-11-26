@@ -11,4 +11,4 @@
 [flake8]
 exclude = docs
 ignore = E261,E302,E305,W391,E402,W504
-
+max-line-length = 80
