@@ -294,6 +294,15 @@ def main():
     heading('less')
     # ... sourced in _shell/shellinteractive
 
+    # macos
+
+    heading('macos')
+    if os.uname().sysname == 'Darwin':
+        mkdir('~/Library/LaunchAgents')
+        relink('~/.dotfiles/_macos/com.local.KeyRemapping.plist',
+               '~/Library/LaunchAgents/com.local.KeyRemapping.plist')
+        step('remember to log out and back in to load com.local.KeyRemapping (right option -> right control)')
+
     # mc
 
     heading('mc')
