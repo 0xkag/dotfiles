@@ -23,17 +23,27 @@ def relink(target, linkname):
             os.unlink(linkname)
         else:
             raise Exception('%s is not a symlink' % linkname)
-    os.symlink(target, linkname)
+    os.symlink(relink_target(target, linkname), linkname)
 
 def relink_relative(target, linkname):
     target = os.path.expanduser(target)
     linkname = os.path.expanduser(linkname)
-    if os.path.lexists(linkname):
-        if os.path.islink(linkname):
-            os.unlink(linkname)
-        else:
-            raise Exception('%s is not a symlink' % linkname)
-    os.symlink(os.path.relpath(target, os.path.dirname(linkname)), linkname)
+    relink(os.path.relpath(target, os.path.dirname(linkname)), linkname)
+
+# The kernel resolves a relative target from the real directory holding the
+# link, not the path it was spelled with, so when that directory is (or sits
+# under) a symlink elsewhere (e.g., ~/.config -> /Volumes/home/.config),
+# ../.dotfiles/nvim dangles; detect that and recompute the target between the
+# real paths, leaving targets that already resolve untouched
+def relink_target(target, linkname):
+    if os.path.isabs(target):
+        return target
+
+    linkdir = os.path.dirname(linkname)
+    wanted = os.path.realpath(os.path.normpath(os.path.join(linkdir, target)))
+    if os.path.realpath(os.path.join(linkdir, target)) == wanted:
+        return target
+    return os.path.relpath(wanted, os.path.realpath(linkdir))
 
 def unlink(p):
     try:
