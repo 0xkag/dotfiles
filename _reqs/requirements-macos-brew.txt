@@ -68,6 +68,7 @@ rectangle-pro	# cask
 # rex	# manual
 rsync	# formula
 shfmt	# formula
+signal	# cask
 spotify	# cask
 stats	# cask
 stylua	# formula
