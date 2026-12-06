@@ -78,7 +78,7 @@ compiler toolchain) and anything where the distribution's version is good
 enough.  The per-platform package lists live in =_reqs/=:
 
 - =requirements-ubuntu.txt= (checked by =_bin/debian-reqs-check=)
-- =requirements-macos-brew.txt=
+- =requirements-macos-brew.txt= (checked by =_bin/macos-reqs-check=)
 - =requirements-freebsd.txt=, =requirements-openbsd.txt=
 - =rockylinux8.txt=
 

@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+
+# Turn the source-tagged list into a Brewfile on stdin so brew bundle checks
+# formulae, casks and Mac App Store apps (by id); "# manual" lines have no
+# installer and are skipped.  Any other line (a bare name, spaces instead of
+# the tab, a trailing space) gets a warning on stderr instead of being
+# dropped silently.
+awk -F'\t' '
+  /^$/ || /^# vim:/ { next }
+  NF == 2 && $1 ~ /^[^# ][^ ]*$/ && $2 == "# formula" {
+    printf "brew \"%s\"\n", $1; next }
+  NF == 2 && $1 ~ /^[^# ][^ ]*$/ && $2 == "# cask" {
+    printf "cask \"%s\"\n", $1; next }
+  NF == 2 && $1 ~ /^# [^ ]+$/ && $2 ~ /^# mas [0-9]+$/ {
+    split($2, a, " "); sub(/^# /, "", $1)
+    printf "mas \"%s\", id: %s\n", $1, a[3]; next }
+  NF == 2 && $1 ~ /^# [^ ]+$/ && $2 == "# manual" { next }
+  { printf "%s:%d: unrecognized, skipped: %s\n", FILENAME, FNR,
+      $0 > "/dev/stderr" }
+' "$(dirname "$0")/../_reqs/requirements-macos-brew.txt" \
+  | brew bundle check --verbose --no-upgrade --file=- "$@"
