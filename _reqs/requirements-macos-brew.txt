@@ -1,62 +1,93 @@
-ack
-ansifilter
-asciidoc
-automake
-awscli
-bash
-bash-completion@2
-bash-language-server
-binutils
-bison
-bzip2
-cmake
-colima
-connect
-docker
-dos2unix
-emacs
-expect
-gcc
-gdb
-glab
-global
-gnupg
-goimports
-gopls
-htop
-iftop
-iproute2mac
-jdtls
-jq
-libev
-lua-language-server
-marksman
-moreutils
-mosh
-ncdu
-netcat
-pandoc
-pipx
-pkgconf
-prettier
-proxychains-ng
-pv
-python@3.14
-rsync
-shfmt
-stylua
-telnet
-terraform-ls
-the_silver_searcher
-tig
-tmux
-typescript-language-server
-uv
-vscode-langservers-extracted
-wget
-whois
-wireshark
-wmctrl
-xclip
-yaml-language-server
-zlib
+# vim: set noet sw=32 ts=32:
+
+ack	# formula
+alt-tab	# cask
+# amazon-kindle	# mas 302584613
+ansifilter	# formula
+antigravity	# cask
+antigravity-cli	# cask
+asciidoc	# formula
+automake	# formula
+awscli	# formula
+bash	# formula
+bash-completion@2	# formula
+bash-language-server	# formula
+betterdisplay	# cask
+binutils	# formula
+bison	# formula
+bzip2	# formula
+claude-code	# cask
+cmake	# formula
+colima	# formula
+connect	# formula
+coreutils	# formula
+docker	# formula
+dos2unix	# formula
+emacs	# formula
+expect	# formula
+# firefox	# manual
+# floaty	# manual
+font-sauce-code-pro-nerd-font	# cask
+# garageband	# mas 682658836
+gcc	# formula
+gdb	# formula
+glab	# formula
+global	# formula
+gnupg	# formula
+goimports	# formula
+gopls	# formula
+htop	# formula
+iftop	# formula
+# imovie	# mas 408981434
+iproute2mac	# formula
+iterm2	# cask
+jdtls	# formula
+jq	# formula
+# keynote-creator-studio	# mas 361285480
+libev	# formula
+lua-language-server	# formula
+marksman	# formula
+mas	# formula
+moreutils	# formula
+mosh	# formula
+ncdu	# formula
+netcat	# formula
+# numbers-creator-studio	# mas 361304891
+obsidian	# cask
+# onedrive	# mas 823766827
+# pages-creator-studio	# mas 361309726
+pandoc	# formula
+pipx	# formula
+pkgconf	# formula
+prettier	# formula
+# prime-video	# mas 545519333
+proxychains-ng	# formula
+pv	# formula
+python@3.14	# formula
+rectangle-pro	# cask
+# rex	# manual
+rsync	# formula
+shfmt	# formula
+spotify	# cask
+stats	# cask
+stylua	# formula
+tailscale-app	# cask
+telnet	# formula
+terraform-ls	# formula
+the_silver_searcher	# formula
+tig	# formula
+tmux	# formula
+# trello	# mas 1278508951
+typescript-language-server	# formula
+uv	# formula
+vscode-langservers-extracted	# formula
+wget	# formula
+whois	# formula
+windows-app	# cask
+# wireguard	# mas 1451685025
+wireshark	# formula
+wireshark-app	# cask
+wmctrl	# formula
+xclip	# formula
+yaml-language-server	# formula
+zlib	# formula
