@@ -11,32 +11,32 @@ paranoid = true
 # libc = "musl": on glibc hosts mise prefers glibc builds, and some need a
 # newer glibc than Amazon Linux 2's 2.26 (yazi's needs 2.39).
 ag = "2.2.0"
-"aqua:hashicorp/terraform" = "1.16.7"
+"aqua:hashicorp/terraform" = "1.17.2"
 awscli = { version = "2.38.6", symlink_bins = "true" }
 cmake = "4.4.4"
-codex = { version = "0.163.0", libc = "musl" }
-fd = { version = "10.5.0", libc = "musl" }
-fzf = "0.74.5"
+codex = { version = "0.172.0", libc = "musl" }
+fd = { version = "10.5.2", libc = "musl" }
+fzf = "0.75.0"
 glow = "3.0.0"
-hurl = "8.0.1"
-maven = "3.10.0"
+hurl = "8.1.0"
+maven = "3.10.2"
 neovim = { version = "0.12.6", os = ["linux", "macos", "windows"] }
 ninja = "1.13.2"
-ollama = "0.34.4"
-pandoc = "3.13"
+ollama = "0.40.20"
+pandoc = "3.14"
 perl = "5.44.0"
 pre-commit = "4.7.0"
 ripgrep = "15.2.0"
-rtk = "1.2.0"
-ruff = "0.17.3"
+rtk = "1.2.1"
+ruff = "0.17.6"
 rust = { version = "latest", components = "rust-analyzer" }
 shellcheck = "0.11.0"
-tflint = "0.65.0"
-tree-sitter = "0.27.1"
+tflint = "0.66.0"
+tree-sitter = "0.27.2"
 #terraform-docs = "system"
 #terraformer = "system"
 #terragrunt = "system"
 #tfupdate = "system"
-vim = "9.2.1135"
+vim = "9.2.1474"
 yamllint = "1.38.0"
 yazi = { version = "26.9.1", libc = "musl" }
