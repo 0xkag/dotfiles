@@ -25,6 +25,7 @@ docker	# formula
 dos2unix	# formula
 emacs	# formula
 expect	# formula
+fdupes	# formula
 # firefox	# manual
 # floaty	# manual
 font-sauce-code-pro-nerd-font	# cask
@@ -50,6 +51,7 @@ marksman	# formula
 mas	# formula
 moreutils	# formula
 mosh	# formula
+mtr	# formula
 ncdu	# formula
 netcat	# formula
 # numbers-creator-studio	# mas 361304891
@@ -57,6 +59,7 @@ obsidian	# cask
 # onedrive	# mas 823766827
 # pages-creator-studio	# mas 361309726
 pandoc	# formula
+pass	# formula
 pipx	# formula
 pkgconf	# formula
 prettier	# formula
@@ -77,6 +80,7 @@ telnet	# formula
 terraform-ls	# formula
 the_silver_searcher	# formula
 tig	# formula
+tigervnc	# cask
 tmux	# formula
 # trello	# mas 1278508951
 typescript-language-server	# formula
