@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 
+reqs="$(dirname "$0")/../_reqs/requirements-macos-brew.txt"
+status=0
+
 # Turn the source-tagged list into a Brewfile on stdin so brew bundle checks
 # formulae, casks and Mac App Store apps (by id); "# manual" lines have no
 # installer and are skipped.  Any other line (a bare name, spaces instead of
@@ -17,5 +20,33 @@ awk -F'\t' '
   NF == 2 && $1 ~ /^# [^ ]+$/ && $2 == "# manual" { next }
   { printf "%s:%d: unrecognized, skipped: %s\n", FILENAME, FNR,
       $0 > "/dev/stderr" }
-' "$(dirname "$0")/../_reqs/requirements-macos-brew.txt" \
-  | brew bundle check --verbose --no-upgrade --file=- "$@"
+' "$reqs" \
+  | brew bundle check --verbose --no-upgrade --file=- "$@" || status=1
+
+# Then the other direction, read-only: what is installed on request, as a
+# cask or from the App Store but not on the list.  brew bundle cleanup would
+# list these too, but on a terminal it offers to uninstall them.
+tagged() {
+    awk -F'\t' -v tag="$1" '
+      $2 == "# " tag { print $1 }
+      tag == "mas" && $2 ~ /^# mas [0-9]+$/ { split($2, a, " "); print a[3] }
+    ' "$reqs"
+}
+
+unlisted() {
+    local kind=$1 listed=$2 installed=$3 name
+    for name in $(comm -13 <(sort -u <<< "$listed") <(sort -u <<< "$installed"))
+    do
+        echo "installed but not listed ($kind): $name" >&2
+        status=1
+    done
+}
+
+unlisted formula "$(tagged formula)" \
+    "$(brew list --formula --installed-on-request -1)"
+unlisted cask "$(tagged cask)" "$(brew list --cask -1)"
+if command -v mas > /dev/null; then
+    unlisted mas "$(tagged mas)" "$(mas list | awk '{ print $1 }')"
+fi
+
+exit $status
