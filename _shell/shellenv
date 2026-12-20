@@ -129,6 +129,7 @@ path=(
     $NPM_PACKAGES/bin
     $flox_run/bin
     $flox_run/sbin
+    ${REX_BIN_DIR:+"$REX_BIN_DIR"}
     /opt/homebrew/bin
     /opt/homebrew/sbin
     /usr/local/bin
@@ -139,7 +140,7 @@ path=(
     /sbin
 )
 
-export PATH=$(join : ${path[@]})
+export PATH=$(join : "${path[@]}")
 
 # ... pkg_config
 

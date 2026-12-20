@@ -41,11 +41,12 @@ The order on a flox host (the AL2 work host), first match wins:
 | 10 | =~/.go/bin=                                 | =go install=               |
 | 11 | =~/.npm-packages/bin=                       | =npm install -g=           |
 | 12 | =~/.flox/run/x86_64-linux.default.dev/bin=  | flox (and =sbin=)          |
-| 13 | =/opt/homebrew/bin=, =/opt/homebrew/sbin=   | Homebrew (macOS)           |
-| 14 | =/usr/local/bin=, =/usr/local/sbin=         | system (local)             |
-| 15 | =/usr/bin=, =/usr/sbin=, =/bin=, =/sbin=    | system package manager     |
+| 13 | =$REX_BIN_DIR=                              | Rex (in Rex terminals)     |
+| 14 | =/opt/homebrew/bin=, =/opt/homebrew/sbin=   | Homebrew (macOS)           |
+| 15 | =/usr/local/bin=, =/usr/local/sbin=         | system (local)             |
+| 16 | =/usr/bin=, =/usr/sbin=, =/bin=, =/sbin=    | system package manager     |
 
-Entries 4 through 15 come from the =path= array in =_shell/shellenv=, which
+Entries 4 through 16 come from the =path= array in =_shell/shellenv=, which
 replaces PATH outright rather than appending to it.  After that array,
 =_shell/shellenv= runs the PATH manipulators in this order:
 
