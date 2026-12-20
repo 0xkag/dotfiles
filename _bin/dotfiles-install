@@ -81,9 +81,8 @@ def flox_system():
 
 # The systems flox/.flox's manifest lists in [options] systems; without that
 # list flox resolves for its default systems plus the current one, so this
-# host's system always qualifies.
-# ponytail: regex, not a TOML parser; the python3 running this may predate
-# tomllib (3.11)
+# host's system always qualifies. Read with a regex, not a TOML parser, since
+# the python3 running this may predate tomllib (3.11)
 def flox_systems():
     p = os.path.expanduser('~/.dotfiles/flox/.flox/env/manifest.toml')
     with open(p) as f:
