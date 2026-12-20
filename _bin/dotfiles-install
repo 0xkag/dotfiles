@@ -173,6 +173,12 @@ def main():
     relink('~/.dotfiles/mise/mise.lock', '~/.config/mise/mise.lock')
     run('~/.dotfiles/mise/install')
 
+    # agy
+
+    heading('agy')
+    mkdir('~/.gemini/config/plugins')
+    relink('~/.dotfiles/agy/plugins/rex', '~/.gemini/config/plugins/rex')
+
     # alpine
 
     heading('alpine')
