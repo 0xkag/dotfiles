@@ -26,7 +26,7 @@ dos2unix	# formula
 emacs	# formula
 expect	# formula
 fdupes	# formula
-# firefox	# manual
+firefox	# cask
 # floaty	# manual
 font-sauce-code-pro-nerd-font	# cask
 # garageband	# mas 682658836
@@ -70,7 +70,7 @@ proxychains-ng	# formula
 pv	# formula
 python@3.14	# formula
 rectangle-pro	# cask
-# rex	# manual
+rex-app	# cask
 rsync	# formula
 shfmt	# formula
 signal	# cask
