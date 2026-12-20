@@ -37,6 +37,8 @@ global	# formula
 gnupg	# formula
 goimports	# formula
 gopls	# formula
+herdr	# formula
+herdr-app	# cask
 htop	# formula
 iftop	# formula
 # imovie	# mas 408981434
