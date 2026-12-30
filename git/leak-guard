@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+
+# leak guard: block a commit whose author or committer email is not mine, or
+# whose staged changes (as pre-commit) or message (as commit-msg) match a
+# case-insensitive ERE in the site's pattern file.  The patterns live under
+# the git-ignored _sites/current so they never reach this public repo.
+# dotfiles-install links this script as both hooks of ~/.dotfiles.  Rebases
+# and cherry-picks skip these hooks, so scan those ranges by hand.
+
+# Whatever the site's git/identity says; as commit-msg, git var also sees an
+# --author or the amended commit's author
+for ident in GIT_AUTHOR_IDENT GIT_COMMITTER_IDENT; do
+    email=$(git var "$ident" 2> /dev/null | sed -n 's/.*<\(.*\)>.*/\1/p')
+    if [ "${email##*@}" != 'tcpsoft.com' ]; then
+        echo "leak guard: $ident email '$email' is not @tcpsoft.com" >&2
+        exit 1
+    fi
+done
+
+patterns="$(git rev-parse --show-toplevel)/_sites/current/git/leak-patterns"
+[ -r "$patterns" ] || exit 0
+
+# The pattern file's EREs, one per line: a '#' starts a comment that runs to
+# the end of the line (so no pattern can contain one), surrounding blanks are
+# trimmed and empty lines dropped, since an empty ERE would match everything;
+# with no EREs left, skip grep, as some greps (ugrep) treat an empty pattern
+# list as a match
+regexes=$(sed -e 's/#.*//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' \
+    "$patterns" | grep -v '^$')
+[ -n "$regexes" ] || exit 0
+
+if [ -n "$1" ]; then
+    where='commit message'
+    input=$(grep -v '^#' "$1")
+else
+    where='staged changes'
+    input=$(git diff --cached --no-color --no-ext-diff -U0 | grep '^+')
+fi
+
+# grep exits 1 for no match; anything above that (a bad ERE, say) blocks,
+# since passing would leave the guard silently off
+hits=$(grep -inEf <(printf '%s\n' "$regexes") <<< "$input")
+case $? in
+    0) ;;
+    1) exit 0 ;;
+    *) echo "leak guard: grep failed on $patterns" >&2; exit 1 ;;
+esac
+printf 'leak guard: %s match %s:\n%s\n' "$where" "$patterns" "$hits" >&2
+exit 1

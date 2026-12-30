@@ -266,6 +266,14 @@ def main():
     relink('.dotfiles/git/gitconfig', '~/.gitconfig')
     step('(optional) remember to run git/install (for git-appraise)')
 
+    # leak guard for this public repo; the patterns it checks stay in the
+    # git-ignored _sites/current, so a site without them checks nothing
+    mkdir('~/.dotfiles/.git/hooks')
+    relink('../../git/leak-guard', '~/.dotfiles/.git/hooks/commit-msg')
+    relink('../../git/leak-guard', '~/.dotfiles/.git/hooks/pre-commit')
+    if not os.path.exists(os.path.expanduser('~/.dotfiles/_sites/current/git/leak-patterns')):
+        step('no site git/leak-patterns; the leak guard checks nothing')
+
     # global
 
     heading('global')
