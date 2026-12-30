@@ -9,6 +9,7 @@ from that branch's `alpine/keymenu.c`.
 ## Files
 
 - `muttrc`: keys and behavior, the same everywhere.
+- `menu`: Alpine's Select (`;`) and Apply (`a`) menus, which `muttrc` runs.
 - `~/.dotfiles/_sites/current/mutt/muttrc.local`: accounts and identity for
   this site, next to the site pinerc.  Sourced last if it exists.
 - `~/.dotfiles/_sites/current/mutt/aliases`: the address book, which `t`
@@ -50,7 +51,7 @@ delete-pattern, `L` list-reply, `N` toggle-new, `T` tag-pattern, ...), except
 |---|---|---|
 | Everywhere | `n` `p` arrows, Space `+` `^V` / `-` `^Y`, `w` `^W`, `:` | next/prev (arrows scroll lines in the viewer), page, WhereIs, SelectCur |
 | Index | `>` `v` `.` Enter, `<` `,` `l`, `g`, `c`, `r` `f` `s` `e` `t` `d` `u`, `%` `*` `\|` `b` `h` `j` `$`, Tab | view, folder list, goto, compose, ..., print, flag, pipe, bounce, headers, jump, sort, next new |
-| Index | `;` `a` `z` `&` | Select (mutt pattern), Apply, Zoom, unXclude |
+| Index | `;` `a` `z` `&` | Select, Apply (Alpine's menus), Zoom, unXclude |
 | Index | `x` | eXpunge, after "Purge N deleted messages?" |
 | Index | `/` `[` `]`, `{` `}`, `(` `)`, `^R` `^U` `^T` | fancy patch: collapse/expand thread, all threads, prev/next thread, delete/undelete/select thread |
 | Viewer | `i` `<` `,` / `>` `v` `.` / `q` | index / attachments / quit (asks first) |
@@ -66,9 +67,12 @@ delete-pattern, `L` list-reply, `N` toggle-new, `T` tag-pattern, ...), except
 | `expunge-only-manually` | Closing or quitting never purges; only `x` does |
 | `incoming-startup-rule=last` | Start on the last message |
 | `sort-key` (Arrival) | `sort=mailbox-order` |
-| `index-format` | `%Z %4C %[%b %d %R] %-25.25F (%4c) %s` |
+| `index-format` | `%Z %4C %@date@ %-25.25F (%4c) %s`, with SMARTTIME (`10:42am`, `Tue09pm`, `02Nov26`) from `index-format-hook` |
 | tome patch | `+` sole recipient, `.` one of several |
 | `convert-dates-to-localtime` | Index dates are local (`%[...]`) |
+| `show-selected-in-boldface` | Selected messages in bold; deleting one leaves it selected |
+| Colors (`force-ansi-8color`, `flip-colors`, Alpine's defaults) | White text, black on yellow status line, black on white cursor line, black on white messages and prompts; replaces Ubuntu's `/etc/Muttrc.d/colors.rc` |
+| `patterns-indexcolors` (one sender's color) | In `muttrc.local` |
 | `include-text-in-reply`, `forward-as-attachment` | `include=yes`, `mime_forward=yes` |
 | `spell-check-before-sending` | `^X` runs aspell, then sends |
 | Composer, `customized-hdrs=From:` | nvim with headers above the body |
@@ -81,8 +85,15 @@ delete-pattern, `L` list-reply, `N` toggle-new, `T` tag-pattern, ...), except
 
 ## Differences from Alpine
 
-- No prompt menus.  Reply doesn't ask about reply-to-all (use `R`).  Select
-  takes a pattern (`~f`, `~s`, `~d`, ...).  `*` only toggles Important.
+- Reply doesn't ask about reply-to-all (use `R`), and `*` only toggles
+  Important.
+- Select and Apply show Alpine's menus, but a criterion that needs input
+  finishes in mutt's pattern prompt, pre-filled (`~s "` for Subject,
+  `~d 30/12/2026` for Date, `~m ` for Number).  Text is a regular expression
+  (case-insensitive unless it has capitals), Number takes one range
+  (`1-10`), dates are `DD/MM/YYYY` and BEFORE includes the date typed (it
+  starts at yesterday), and sizes take `K` or `M` (`~z >100K`).  There's no
+  Flip, Keyword, Rule, or TakeAddr.
 - Zoom doesn't toggle; `&` unzooms.
 - No role prompt or `#`.  From: is in the editor's headers, and the compose
   screen's `Esc f` changes it.  Replies and forwards come from whichever
@@ -91,9 +102,10 @@ delete-pattern, `L` list-reply, `N` toggle-new, `T` tag-pattern, ...), except
   unbound.
 - `saved-msg-name-rule=last-folder-used` has no equivalent; press Up at the
   save prompt.
-- mutt 2.2 `index_format` has no SMARTTIME, percentage widths, or keywords
-  (SUBJKEY).  Index colors color whole lines, not the status symbol, so
-  pinerc colors aren't carried over.
+- mutt 2.2 `index_format` has no percentage widths or keywords (SUBJKEY).
+- Index colors color whole lines, not just a status symbol: deleted messages
+  are red, and mail to me has no red `+`.  The key help line at the bottom
+  shares the status line's black on yellow.
 - The viewer shows the Date: header as sent, not local time.
 - One folder collection: `=` is localhost `mbox/`.  For others, `g` a URL
   (`imaps://imap.gmail.com/`), then `?` to list.

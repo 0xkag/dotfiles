@@ -17,9 +17,10 @@
 
 # Equivalents of pinerc features and variables: compose and reply go
 # straight to the editor with headers above the body (like Alpine's
-# composer), beep on new mail, save without "Append to?", include-text-in-
-# reply, index-format (STATUS MSGNO SMARTTIME FROMORTO SIZE SUBJECT), the
-# speller for spell-check-before-sending, mail-check-interval, forward-as-
+# composer), beep on new mail, save without "Append to?", deleting leaves
+# a message selected, include-text-in-reply, index-format (STATUS MSGNO
+# SMARTTIME FROMORTO SIZE SUBJECT), the speller for spell-check-before-
+# sending, mail-check-interval, no "+" on wrapped lines, forward-as-
 # attachment, viewer-overlap, Space stops at the end of a message, "Really
 # quit Alpine?", no pauses on status messages, sort-key Arrival, title bar
 # on top, and the tome patch's "+" (sole recipient) and "." (one of several)
@@ -27,13 +28,15 @@
 set autoedit
 set beep_new
 unset confirmappend
+unset delete_untag
 set edit_headers
 set editor=nvim
 set fast_reply
 set include=yes
-set index_format='%Z %4C %[%b %d %R] %-25.25F (%4c) %s'
+set index_format='%Z %4C %@date@ %-25.25F (%4c) %s'
 set ispell='aspell --mode=email -c'
 set mail_check=30
+unset markers
 set mime_forward=yes
 set pager_context=2
 set pager_stop
@@ -44,10 +47,45 @@ set status_on_top
 set timeout=30
 set to_chars=' +. F'
 
+# Alpine's SMARTTIME, in local time: "10:42am" today, "Tue09pm" one to five
+# days ago, and "02Nov26" otherwise (future dates too), with a leading zero
+# blanked.  mutt counts relative days from midnight, as Alpine does.
+index-format-hook date '~d <1d ~d >0S' '%[%l:%M%P]'
+index-format-hook date '~d <6d ~d >0S' '%[%a%I%P]'
+index-format-hook date '~A' '%[%e%b%y]'
+
 # expunge-only-manually: closing or quitting never purges deleted messages
 # (IMAP keeps the \Deleted flag); only x does, after confirming.  x leaves
 # delete=ask-yes until the next folder open.  incoming-startup-rule=last.
 folder-hook . 'set delete=no; push <last-entry>'
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+#
+# Colors
+#
+
+# pinerc's colors (force-ansi-8color) and Alpine's defaults, which also
+# replace the system's (e.g., Ubuntu's /etc/Muttrc.d/colors.rc): white text,
+# Alpine's black on yellow title bar for the status line, a flipped cursor
+# line (current-indexline-style=flip-colors), selected messages in bold
+# (show-selected-in-boldface), and reverse-video messages and prompts.
+# Quotes and signatures stay white, since Alpine ignores pinerc's
+# color009-color014 in 8-color mode.  mutt colors whole index lines, so
+# deleted messages are red where Alpine colors only the D.
+color attachment white default
+color error black white
+color hdrdefault white default
+color indicator black white
+color message black white
+color normal white default
+color prompt black white
+color quoted white default
+color signature white default
+color status black yellow
+color tree white default
+color index red default ~D
+color index bold white default ~T
+color index bold red default '~D ~T'
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 #
@@ -87,8 +125,8 @@ macro index,pager l '<change-folder>?' 'ListFldrs'
 macro index,pager \Cb '<enter-command>unset wait_key<enter><pipe-message>urlscan<enter><enter-command>set wait_key<enter>' 'urlscan'
 macro index,pager \Cf '<enter-command>unset wait_key<enter><pipe-message>urlscan<enter><enter-command>set wait_key<enter>' 'urlscan'
 
-# MESSAGE INDEX.  Select (;), Apply (a), Zoom (z), unXclude (&), and the
-# fancy patch's thread keys.  Zoom doesn't toggle; & unzooms.
+# MESSAGE INDEX.  Zoom (z), unXclude (&), and the fancy patch's thread
+# keys.  Zoom doesn't toggle; & unzooms.
 bind index . display-message
 bind index / collapse-thread
 bind index <down> next-entry
@@ -96,10 +134,8 @@ bind index <up> previous-entry
 bind index > display-message
 bind index [ collapse-thread
 bind index \$ sort-mailbox
-bind index \; tag-pattern
 bind index \Ct tag-thread
 bind index ] collapse-thread
-bind index a tag-prefix
 bind index v display-message
 bind index { collapse-all
 bind index } collapse-all
@@ -108,6 +144,14 @@ macro index , '<change-folder>?' 'FldrList'
 macro index < '<change-folder>?' 'FldrList'
 macro index x '<enter-command>set delete=ask-yes<enter><sync-mailbox>' 'eXpunge'
 macro index z '<limit>~T<enter>' 'ZoomMode'
+
+# Alpine's Select (;) and Apply (a) menus, drawn by menu.  my_menu names
+# the menu for whether messages are selected (<tag-prefix-cond> skips to
+# <end-cond> when none are): Select starts at ALTER message selection when
+# some are, and Apply with none only says so.  Nothing may follow menu's
+# source, or it would be typed into the prompt that menu opens.
+macro index \; '<enter-command>set my_menu=select<enter><tag-prefix-cond><enter-command>set my_menu=reselect<enter><end-cond><enter-command>source "~/.dotfiles/mutt/menu $my_menu |"<enter>' 'Select'
+macro index a '<enter-command>set my_menu=none<enter><tag-prefix-cond><enter-command>set my_menu=apply<enter><end-cond><enter-command>source "~/.dotfiles/mutt/menu $my_menu |"<enter>' 'Apply'
 
 # MESSAGE TEXT.  q quits mutt, like Alpine; i, <, and , return to the index.
 bind pager + next-page

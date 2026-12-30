@@ -1,0 +1,268 @@
+#!/usr/bin/env bash
+# vim: et sw=4 ts=4:
+
+# Alpine's Select (;) and Apply (a) menus for mutt, from alpine/mailcmd.c.
+# muttrc runs this as `source "menu NAME |"`: it draws the menu over mutt's
+# bottom three lines, reads keys from the terminal, and prints a push of a
+# redraw plus the mutt functions for the choice.  Criteria that need more
+# input leave mutt's pattern prompt open, pre-filled (e.g., "~s ").
+#
+#   apply     APPLY command, on the tagged messages
+#   none      Apply with no messages tagged: Alpine's message only
+#   reselect  ALTER message selection, when messages are already tagged
+#   select    SELECT criteria
+#
+# Alpine's Flip, Keyword, Rule, and TakeAddr have no mutt equivalent.
+
+# mutt runs this with the terminal in its normal mode and goes back to curses
+# mode at its next screen update.  For the menus that's the pushed redraw,
+# after the restore below; this message would be one before it, so it
+# leaves the terminal alone.
+if [[ $1 == none ]]; then
+    echo "echo 'No messages to Apply command to.  Try \"Select\"'"
+    exit
+fi
+
+tty=/dev/tty
+read -r rows cols < <(stty size < $tty)
+
+# Keys arrive one at a time and unechoed, and ^C (Alpine's cancel key) is a
+# key rather than an interrupt for mutt.  bash's read -n would turn
+# interrupts back on, so read_key uses dd.
+saved=$(stty -g < $tty)
+trap 'stty "$saved" < $tty' EXIT
+stty -icanon -echo -isig min 1 time 0 < $tty
+
+mode=tag
+
+# ALTER message selection: unselect, or narrow, broaden, or replace it.
+alter() {
+    case $(choose 'ALTER message selection : ' 'A unselect All' \
+                  'B Broaden selctn' 'N Narrow selctn' 'R Replace selctn') in
+        a) emit '<untag-pattern>~A<enter>' ;;
+        b) criteria ;;
+        n) mode=narrow; criteria ;;
+        r) mode=replace; criteria ;;
+        *) cancelled 'Select command' ;;
+    esac
+}
+
+apply() {
+    case $(choose 'APPLY command : ' 'D Del' 'U Undel' 'R Reply' \
+                  'F Forward' '% Print' 'S Save' 'E Export' '* Flag' \
+                  '| Pipe' 'B Bounce' '; UnSelect') in
+        %) emit '<tag-prefix><print-message>' ;;
+        \*) emit '<tag-prefix><flag-message>' ;;
+        \;) emit '<untag-pattern>~A<enter>' ;;
+        b) emit '<tag-prefix><bounce-message>' ;;
+        d) emit '<tag-prefix><delete-message>' ;;
+        e) emit '<tag-prefix><decode-copy>' ;;
+        f) emit '<tag-prefix><forward-message>' ;;
+        r) emit '<tag-prefix><reply>' ;;
+        s) emit '<tag-prefix><save-message>' ;;
+        u) emit '<tag-prefix><undelete-message>' ;;
+        \|) emit '<tag-prefix><pipe-message>' ;;
+        *) cancelled 'Apply command' ;;
+    esac
+}
+
+# Pre-filled with today's date (yesterday's for BEFORE, since mutt's ranges
+# include their ends); mutt dates are DD/MM/YYYY.
+by_date() {
+    local hour now today yesterday
+
+    printf -v now '%(%s)T' -1
+    printf -v hour '%(%H)T' "$now"
+    printf -v today '%(%d/%m/%Y)T' "$now"
+    # noon today less a day, so a DST shift stays inside yesterday
+    printf -v yesterday '%(%d/%m/%Y)T' \
+        $(( now - (10#$hour - 12) * 3600 - 86400 ))
+
+    case $(choose 'Select messages which were SENT : ' 'O ON' 'S SINCE' \
+                  'B BEFORE') in
+        b) pattern "~d -$yesterday" ;;
+        o) pattern "~d $today" ;;
+        s) pattern "~d $today-" ;;
+        *) cancelled 'Selection by date' ;;
+    esac
+}
+
+by_size() {
+    case $(choose 'Select messages with size : ' 'L Larger' 'S Smaller') in
+        l) pattern '~z >' ;;
+        s) pattern '~z <' ;;
+        *) cancelled 'Selection by size' ;;
+    esac
+}
+
+# Alpine's Forwarded and Recent have no mutt equivalent.
+by_status() {
+    local not prompt
+
+    while true; do
+        if [[ -n $not ]]; then
+            prompt='Select NOT New, NOT Deleted, NOT Answered, NOT Unseen'
+            prompt+=' or NOT Important msgs ? '
+        else
+            prompt='Select New, Deleted, Answered, Unseen, or Important'
+            prompt+=' messages ? '
+        fi
+        case $(choose "$prompt" 'N New' '* Important' 'D Deleted' \
+                      'A Answered' '! Not' 'U Unseen') in
+            !) [[ -n $not ]] && not= || not='!' ;;
+            \*) pattern "$not~F" '<enter>'; return ;;
+            a) pattern "$not~Q" '<enter>'; return ;;
+            d) pattern "$not~D" '<enter>'; return ;;
+            n) pattern "$not~N" '<enter>'; return ;;
+            u) pattern "$not~U" '<enter>'; return ;;
+            *) cancelled 'Select command'; return ;;
+        esac
+    done
+}
+
+by_text() {
+    local not op prompt
+
+    while true; do
+        if [[ -n $not ]]; then
+            prompt='Select based on NOT To, From, Cc, Recip, Partic, Subject'
+            prompt+=' or All msg text ? '
+        else
+            prompt='Select based on To, From, Cc, Recip, Partic, Subject'
+            prompt+=' fields or All msg text ? '
+        fi
+        case $(choose "$prompt" 'F From' 'S Subject' 'T To' 'A All Text' \
+                      'C Cc' '! Not' 'R Recipient' 'P Participant' \
+                      'B Body' 'H Header') in
+            !) [[ -n $not ]] && not= || not='!'; continue ;;
+            a) op='~B' ;;
+            b) op='~b' ;;
+            c) op='~c' ;;
+            f) op='~f' ;;
+            h) op='~h' ;;
+            p) op='~L' ;;
+            r) op='~C' ;;
+            s) op='~s' ;;
+            t) op='~t' ;;
+            *) cancelled 'Selection by text'; return ;;
+        esac
+        # An open quote lets the text have spaces, as in Alpine; mutt
+        # doesn't need it closed.
+        pattern "$not$op \""
+        return
+    done
+}
+
+cancelled() {
+    emit "<enter-command>echo \"$1 cancelled\"<enter>"
+}
+
+# Draw prompt $1 and the "KEY Label" items after it, then print the key
+# pressed, in lower case, or "cancel".  Other keys beep, as in Alpine.
+choose() {
+    local item k key prompt=$1
+
+    shift
+    draw "$prompt" "$@" '^C Cancel'
+    while true; do
+        k=$(read_key)
+        case $k in
+            $'\003'|$'\007'|$'\e')
+                echo cancel
+                return
+                ;;
+        esac
+        for item; do
+            key=${item%% *}
+            if [[ -n $k && ${key,,} == "${k,,}" ]]; then
+                echo "${k,,}"
+                return
+            fi
+        done
+        printf '\a' > $tty
+    done
+}
+
+# Each criterion pushes a pattern for the current mode, or acts on the
+# current message or thread.
+criteria() {
+    case $(choose 'SELECT criteria : ' 'A select All' 'C select Cur' \
+                  'N Number' 'D Date' 'T Text' 'S Status' 'Z siZe' \
+                  'H tHread') in
+        a) pattern '~A' '<enter>' ;;
+        c) current '<tag-entry>' ;;
+        d) by_date ;;
+        h) current '<tag-thread>' ;;
+        n) pattern '~m ' ;;
+        s) by_status ;;
+        t) by_text ;;
+        z) by_size ;;
+        *) cancelled 'Select command' ;;
+    esac
+}
+
+current() {
+    case $mode in
+        tag) emit "$1" ;;
+        *) emit "<untag-pattern>~A<enter>$1" ;;
+    esac
+}
+
+# Draw prompt $1 on the third-from-last line and the items, in Alpine's
+# two-line key menu of six columns, on the last two.
+draw() {
+    local i item key label line prompt=$1 row w=$(( cols / 6 ))
+    local -a items
+
+    shift
+    items=("$@")
+    {
+        printf '\e[%d;1H\e[2K\e[7m%s\e[0m' $(( rows - 2 )) "$prompt"
+        for row in 0 1; do
+            line=
+            for (( i = row; i < ${#items[@]}; i += 2 )); do
+                item=${items[i]}
+                key=${item%% *}
+                label=${item#* }
+                line+=$(printf '\e[7m%s\e[0m %-*.*s ' "$key" \
+                        $(( w - ${#key} - 2 )) $(( w - ${#key} - 2 )) \
+                        "$label")
+            done
+            printf '\e[%d;1H\e[2K%s' $(( rows - 1 + row )) "$line"
+        done
+        printf '\e[%d;%dH' $(( rows - 2 )) $(( ${#prompt} + 1 ))
+    } > $tty
+}
+
+emit() {
+    printf "push '<redraw-screen>%s'\n" "$1"
+}
+
+# Print the push for pattern $1, which $2 (<enter>) completes; without it,
+# mutt's prompt stays open for the rest.
+pattern() {
+    case $mode in
+        narrow) emit "<untag-pattern>!$1$2" ;;
+        replace) emit "<untag-pattern>~A<enter><tag-pattern>$1$2" ;;
+        tag) emit "<tag-pattern>$1$2" ;;
+    esac
+}
+
+# Read one key, swallowing the rest of an escape sequence (up to 0.2s).
+read_key() {
+    local k
+
+    k=$(dd bs=1 count=1 2> /dev/null < $tty)
+    if [[ $k == $'\e' ]]; then
+        stty min 0 time 2 < $tty
+        dd bs=16 count=1 > /dev/null 2>&1 < $tty
+        stty min 1 time 0 < $tty
+    fi
+    printf '%s' "$k"
+}
+
+case $1 in
+    apply) apply ;;
+    reselect) alter ;;
+    select) criteria ;;
+esac
