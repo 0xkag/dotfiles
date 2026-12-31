@@ -208,6 +208,21 @@ def main():
     heading('bup')
     step('(optional) remember to run bup/install')
 
+    # chromium (only where its snap is installed). The default browser is set
+    # with xdg-mime, not a link, since other tools rewrite mimeapps.list and it
+    # holds entries for this host only
+
+    heading('chromium')
+    p = '/var/lib/snapd/desktop/applications/chromium_chromium.desktop'
+    if os.path.exists(p):
+        mkdir('~/.local/share/applications')
+        relink('~/.dotfiles/chromium/chromium_daemon.desktop',
+               '~/.local/share/applications/chromium_daemon.desktop')
+        run('xdg-mime default chromium_chromium.desktop text/html '
+            'x-scheme-handler/http x-scheme-handler/https')
+    else:
+        step('no chromium snap')
+
     # claude
 
     heading('claude')

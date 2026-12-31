@@ -1,0 +1,8 @@
+# Hides the Chromium snap's kiosk-only entry of the same file name, which runs
+# /usr/bin/false; i3-dmenu-desktop ignores its OnlyShowIn=UbuntuFrame and lists
+# it as a second "Chromium Web Browser"
+[Desktop Entry]
+Type=Application
+Name=Chromium Web Browser
+Exec=/usr/bin/false
+Hidden=true
