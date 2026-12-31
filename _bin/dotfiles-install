@@ -246,7 +246,8 @@ def main():
     # fzf
 
     heading('fzf')
-    step('remember to run fzf/install or install from binary')
+    step('(optional) remember to run fzf/install, or install fzf from the system or a binary')
+    step('<with a system or binary fzf, ~/.fzf.zsh must load that same fzf\'s shell scripts: source <(fzf --zsh) on 0.48+, or the package copies on older ones (Debian: /usr/share/doc/fzf/examples)>')
 
     # gdb
 
