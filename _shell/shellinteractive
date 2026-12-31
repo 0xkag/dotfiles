@@ -67,6 +67,12 @@ else
     export EDITOR=vim
 fi
 
+# gpg -- pinentry asks on this terminal, which gpg can't find on its own when
+# its input is a pipe (e.g., encrypting a password piped in, or mutt
+# decrypting one at startup)
+
+export GPG_TTY=$(tty)
+
 # pager
 
 export PAGER=less

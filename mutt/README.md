@@ -15,7 +15,7 @@ from that branch's `alpine/keymenu.c`.
 - `~/.dotfiles/_sites/current/mutt/aliases`: the address book, which `t`
   adds to.  Alpine's `~/.addressbook` isn't shared.
 - `~/.mutt-gmail-pass.gpg` (not tracked): the gmail app password, encrypted
-  to my GPG key.
+  with a passphrase or to my GPG key.
 
 ## Setup
 
@@ -25,16 +25,21 @@ from that branch's `alpine/keymenu.c`.
 3. localhost IMAP: on first connect, answer `(a)ccept always` for its
    certificate.  This is Alpine's `/novalidate-cert`; the hostname check is
    already off for localhost.
-4. gmail (reading and sending): encrypt the app password Alpine uses to my
-   GPG key, without it touching the disk or shell history:
+4. gmail (reading and sending): encrypt the app password Alpine uses with a
+   passphrase, without it touching the disk or shell history:
 
    ```sh
-   read -rs p && printf %s "$p" | gpg -e --default-recipient-self \
-       -o ~/.mutt-gmail-pass.gpg; unset p
+   read -rs p && printf %s "$p" | gpg -c --yes -o ~/.mutt-gmail-pass.gpg; \
+       unset p; chmod 600 ~/.mutt-gmail-pass.gpg
    ```
 
-   mutt decrypts it at startup, which may need a pinentry, so `GPG_TTY` must
-   be set in the shell.  Without the file, mutt asks for the password.
+   On a host with my main key, `gpg -e -r <my key>` in place of `gpg -c`
+   encrypts to it instead.  Don't use `--default-recipient-self`, which
+   takes whatever secret key is first.
+
+   gpg's passphrase prompt (pinentry) needs `GPG_TTY`, which
+   `_shell/shellinteractive` sets; mutt decrypts the file at startup.
+   Without the file, mutt asks for the password.
 
 ## Keys
 
