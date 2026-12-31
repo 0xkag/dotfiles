@@ -134,6 +134,7 @@ path=(
     /opt/homebrew/sbin
     /usr/local/bin
     /usr/local/sbin
+    $([ -d /snap/bin ] && echo /snap/bin)
     /usr/bin
     /usr/sbin
     /bin

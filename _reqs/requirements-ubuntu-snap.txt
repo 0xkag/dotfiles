@@ -1,0 +1,10 @@
+# vim: set noet sw=30 ts=30:
+
+# Snaps I use directly; snapd installs the runtimes they need (core*, gnome-*,
+# mesa-*).  The chromium-browser and firefox debs in requirements-ubuntu.txt
+# are only wrappers around these snaps.
+
+chromium
+firefox
+ghostty	# --classic
+thunderbird

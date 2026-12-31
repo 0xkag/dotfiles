@@ -44,9 +44,10 @@ The order on a flox host (the AL2 work host), first match wins:
 | 13 | =$REX_BIN_DIR=                              | Rex (in Rex terminals)     |
 | 14 | =/opt/homebrew/bin=, =/opt/homebrew/sbin=   | Homebrew (macOS)           |
 | 15 | =/usr/local/bin=, =/usr/local/sbin=         | system (local)             |
-| 16 | =/usr/bin=, =/usr/sbin=, =/bin=, =/sbin=    | system package manager     |
+| 16 | =/snap/bin= (only if it exists)             | snap (Ubuntu)              |
+| 17 | =/usr/bin=, =/usr/sbin=, =/bin=, =/sbin=    | system package manager     |
 
-Entries 4 through 16 come from the =path= array in =_shell/shellenv=, which
+Entries 4 through 17 come from the =path= array in =_shell/shellenv=, which
 replaces PATH outright rather than appending to it.  After that array,
 =_shell/shellenv= runs the PATH manipulators in this order:
 
@@ -79,12 +80,31 @@ compiler toolchain) and anything where the distribution's version is good
 enough.  The per-platform package lists live in =_reqs/=:
 
 - =requirements-ubuntu.txt= (checked by =_bin/debian-reqs-check=)
+- =requirements-ubuntu-snap.txt= (snaps, see below; nothing checks it)
 - =requirements-macos-brew.txt= (checked by =_bin/macos-reqs-check=)
 - =requirements-freebsd.txt=, =requirements-openbsd.txt=
 - =rockylinux8.txt=
 
 None of these lists is applied automatically.  =TODO.md= has an item to
 replace them with one cross-platform list.
+
+** snap
+
+Ubuntu hosts also get GUI apps as snaps, listed in
+=_reqs/requirements-ubuntu-snap.txt=: chromium, firefox, ghostty, and
+thunderbird.  The list leaves out the runtimes snapd installs for them
+(=core*=, =gnome-*=, =mesa-*=) and the snaps that come with the system
+(=snap-store=, =firmware-updater=).  ghostty needs =sudo snap install
+ghostty --classic=.
+
+The =chromium-browser=, =firefox=, and =thunderbird= debs on Ubuntu are only
+wrappers in =/usr/bin= that run the snaps, so those apps start even without
+=/snap/bin= on PATH.  Snaps with no such deb, like ghostty, need it.
+=_shell/shellenv= replaces PATH, dropping the =/snap/bin= that Ubuntu puts
+there, so it adds the directory back, just ahead of =/usr/bin=.  A snap
+therefore wins over the OS package's copy of a tool, but over nothing else.
+check-tools walks PATH too, so a snap counts as an outside copy: a new enough
+one makes mise skip its own.
 
 ** flox
 
