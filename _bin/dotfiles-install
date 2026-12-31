@@ -127,10 +127,13 @@ def main():
 
     heading('<fonts>')
     mkdir('~/.fonts/adobe-fonts')
-    relink('~/.dotfiles/_lib/source-code-pro', '~/.fonts/adobe-fonts/source-code-pro')
+    relink('~/.dotfiles/_lib/source-code-pro',
+           '~/.fonts/adobe-fonts/source-code-pro')
     step('(optional) remember to run nerdfonts/install')
-    os.system('fc-cache -f -v ~/.fonts/nerd-fonts/sauce-code-pro > /dev/null 2>&1')
-    os.system('fc-cache -f -v ~/.fonts/adobe-fonts/source-code-pro > /dev/null 2>&1')
+    os.system('fc-cache -f -v ~/.fonts/nerd-fonts/sauce-code-pro '
+              '> /dev/null 2>&1')
+    os.system('fc-cache -f -v ~/.fonts/adobe-fonts/source-code-pro '
+              '> /dev/null 2>&1')
 
     # pip (before mise, which uses pipx/pip for some tools)
 
@@ -138,10 +141,12 @@ def main():
     mkdir('~/.config/pip')
     relink('~/.dotfiles/pip/pip.conf', '~/.config/pip/pip.conf')
 
-    # _sites/current (before mise, so site-specific overrides like pip proxy are in place)
+    # _sites/current (before mise, so site-specific overrides like pip proxy
+    # are in place)
 
     heading('_sites/current')
-    p = os.path.expanduser('~/.dotfiles/_sites/current/_bin/dotfiles-install-site')
+    p = os.path.expanduser(
+        '~/.dotfiles/_sites/current/_bin/dotfiles-install-site')
     if os.path.exists(p):
         step('running site-specific dotfiles-install-site')
         run(p)
@@ -229,7 +234,8 @@ def main():
     mkdir('~/.claude/skills')
     relink('../.dotfiles/_ai/AGENTS.md', '~/.claude/CLAUDE.md')
     relink('../.dotfiles/claude/settings.json', '~/.claude/settings.json')
-    relink('../../.dotfiles/_ai/skills/transcript', '~/.claude/skills/transcript')
+    relink('../../.dotfiles/_ai/skills/transcript',
+           '~/.claude/skills/transcript')
 
     # ~/AGENTS.md and ~/CLAUDE.md only applied to sessions started under ~,
     # while ~/.claude/CLAUDE.md loads everywhere; drop the old links so
@@ -240,7 +246,8 @@ def main():
     # compton / picom
 
     heading('compton / picom')
-    step('(optional) remember to run compton/install (deprecated), picom/install (preferred), or install from binary')
+    step('(optional) remember to run compton/install (deprecated), '
+         'picom/install (preferred), or install from binary')
 
     # curl
 
@@ -261,8 +268,11 @@ def main():
     # fzf
 
     heading('fzf')
-    step('(optional) remember to run fzf/install, or install fzf from the system or a binary')
-    step('<with a system or binary fzf, ~/.fzf.zsh must load that same fzf\'s shell scripts: source <(fzf --zsh) on 0.48+, or the package copies on older ones (Debian: /usr/share/doc/fzf/examples)>')
+    step('(optional) remember to run fzf/install, or install fzf from the '
+         'system or a binary')
+    step('<with a system or binary fzf, ~/.fzf.zsh must load that same '
+         'fzf\'s shell scripts: source <(fzf --zsh) on 0.48+, or the package '
+         'copies on older ones (Debian: /usr/share/doc/fzf/examples)>')
 
     # gdb
 
@@ -287,7 +297,8 @@ def main():
     mkdir('~/.dotfiles/.git/hooks')
     relink('../../git/leak-guard', '~/.dotfiles/.git/hooks/commit-msg')
     relink('../../git/leak-guard', '~/.dotfiles/.git/hooks/pre-commit')
-    if not os.path.exists(os.path.expanduser('~/.dotfiles/_sites/current/git/leak-patterns')):
+    if not os.path.exists(os.path.expanduser(
+            '~/.dotfiles/_sites/current/git/leak-patterns')):
         step('no site git/leak-patterns; the leak guard checks nothing')
 
     # global
@@ -305,7 +316,9 @@ def main():
     heading('i3')
     relink('.dotfiles/i3', '~/.i3')
     relink('.dotfiles/i3/i3blocks.conf', '~/.i3blocks.conf')
-    step('(optional) remember to lock on sleep: sudo cp ~/.dotfiles/systemd/i3lock.service /etc/systemd/system/ && sudo systemctl enable i3lock')
+    step('(optional) remember to lock on sleep: '
+         'sudo cp ~/.dotfiles/systemd/i3lock.service /etc/systemd/system/ && '
+         'sudo systemctl enable i3lock')
 
     # iftop
 
@@ -330,7 +343,8 @@ def main():
         mkdir('~/Library/LaunchAgents')
         relink('~/.dotfiles/_macos/com.local.KeyRemapping.plist',
                '~/Library/LaunchAgents/com.local.KeyRemapping.plist')
-        step('remember to log out and back in to load com.local.KeyRemapping (right option -> right control)')
+        step('remember to log out and back in to load com.local.KeyRemapping '
+             '(right option -> right control)')
 
     # mc
 
@@ -467,7 +481,9 @@ def main():
     relink('.dotfiles/vim/vimrc', '~/.vimrc')
     relink('~/.dotfiles/vim/cyberpunk.vim', '~/.vim/colors/cyberpunk.vim')
     relink('~/.dotfiles/vim/ron.vim', '~/.vim/colors/ron.vim')
-    step('remember to install pathogen: mkdir -p ~/.vim/autoload ~/.vim/bundle && curl -LSso ~/.vim/autoload/pathogen.vim https://tpo.pe/pathogen.vim')
+    step('remember to install pathogen: '
+         'mkdir -p ~/.vim/autoload ~/.vim/bundle && '
+         'curl -LSso ~/.vim/autoload/pathogen.vim https://tpo.pe/pathogen.vim')
 
     # wmctrl
 
@@ -506,7 +522,8 @@ def main():
     # _sites/current (again, to re-apply any overrides clobbered above)
 
     heading('_sites/current')
-    p = os.path.expanduser('~/.dotfiles/_sites/current/_bin/dotfiles-install-site')
+    p = os.path.expanduser(
+        '~/.dotfiles/_sites/current/_bin/dotfiles-install-site')
     if os.path.exists(p):
         step('running site-specific dotfiles-install-site')
         run(p)
