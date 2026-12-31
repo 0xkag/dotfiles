@@ -14,8 +14,8 @@ from that branch's `alpine/keymenu.c`.
   this site, next to the site pinerc.  Sourced last if it exists.
 - `~/.dotfiles/_sites/current/mutt/aliases`: the address book, which `t`
   adds to.  Alpine's `~/.addressbook` isn't shared.
-- `~/.dotfiles/_sites/current/mutt/mutt_oauth2.py`: mutt's OAuth2 helper for
-  gmail, with the token file encrypted to my GPG key.
+- `~/.mutt-gmail-pass.gpg` (not tracked): the gmail app password, encrypted
+  to my GPG key.
 
 ## Setup
 
@@ -25,19 +25,16 @@ from that branch's `alpine/keymenu.c`.
 3. localhost IMAP: on first connect, answer `(a)ccept always` for its
    certificate.  This is Alpine's `/novalidate-cert`; the hostname check is
    already off for localhost.
-4. gmail OAuth2, once:
-   1. In the Google Cloud console, create a project, enable the Gmail API, set
-      up the OAuth consent screen (External, with me as a test user), and
-      create an OAuth client ID of type Desktop app.
-   2. Put its client ID and secret into `registrations['google']` in
-      `mutt_oauth2.py`.
-   3. Run `mutt_oauth2.py --verbose --authorize ~/.mutt-oauth2-gmail.tokens`
-      and choose `google`, `localhostauthcode` (Google retired the plain
-      `authcode` flow), and my gmail address.
-   4. Check with `mutt_oauth2.py --verbose --test ~/.mutt-oauth2-gmail.tokens`.
+4. gmail (reading and sending): encrypt the app password Alpine uses to my
+   GPG key, without it touching the disk or shell history:
 
-   Decrypting the token file needs a pinentry, so `GPG_TTY` must be set in the
-   shell.
+   ```sh
+   read -rs p && printf %s "$p" | gpg -e --default-recipient-self \
+       -o ~/.mutt-gmail-pass.gpg; unset p
+   ```
+
+   mutt decrypts it at startup, which may need a pinentry, so `GPG_TTY` must
+   be set in the shell.  Without the file, mutt asks for the password.
 
 ## Keys
 
@@ -81,7 +78,7 @@ delete-pattern, `L` list-reply, `N` toggle-new, `T` tag-pattern, ...), except
 | `mail-check-interval=30` | `mail_check=30`, `timeout=30` |
 | Delay-removal patch | `sleep_time=0` |
 | `user-domain`, `alt-addresses` | `hostname`, `alternates` |
-| Gmail role | Reply/forward from the address mail was sent to; compose as gmail in gmail folders |
+| Gmail role | Reply/forward from the address mail was sent to; compose as gmail in gmail folders; mail from gmail goes out through `smtp.gmail.com`, since Gmail rejects it from my mail server |
 
 ## Differences from Alpine
 
