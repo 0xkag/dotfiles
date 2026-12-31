@@ -258,6 +258,16 @@ if command -v wd &> /dev/null; then
     cd "$cwd"
 fi
 
+# ... ssh (caffeinate, macOS only, keeps the Mac awake while connected)
+
+ssha() {
+    if command -v caffeinate &> /dev/null; then
+        caffeinate -i ssh -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "$@"
+    else
+        ssh -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "$@"
+    fi
+}
+
 # site customizations
 
 site_shellenv=$HOME/.dotfiles/_sites/current/_shell/shellenv
