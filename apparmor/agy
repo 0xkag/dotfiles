@@ -1,0 +1,11 @@
+# Allow Antigravity CLI (agy) to create unprivileged user namespaces for its
+# terminal sandbox when kernel.apparmor_restrict_unprivileged_userns = 1.
+
+abi <abi/4.0>,
+include <tunables/global>
+
+profile agy @{HOME}/.local/share/mise/installs/agy/*/{antigravity,agy} flags=(unconfined) {
+  userns,
+
+  include if exists <local/agy>
+}
